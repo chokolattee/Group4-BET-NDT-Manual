@@ -1,6 +1,9 @@
+@import './typography.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 
 @layer base {
   html {
@@ -55,35 +58,10 @@
   }
 }
 
-/* Reflective strip shimmer */
-@keyframes reflective-shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(300%);
-  }
-}
-
-.reflective-strip::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
-  animation: reflective-shimmer 6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reflective-strip::after {
-    animation: none;
-    display: none;
-  }
-}
-
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

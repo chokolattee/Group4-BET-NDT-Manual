@@ -1,18 +1,15 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { useState } from 'react';
+import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertTriangle,
   BatteryCharging,
   Bell,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ClipboardCheck,
   Cpu,
   HardDrive,
   Lightbulb,
-  Printer,
   RotateCcw,
   ShieldCheck,
   Shirt,
@@ -20,9 +17,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import * as Accordion from '@radix-ui/react-accordion';
-import * as Dialog from '@radix-ui/react-dialog';
 import { ThemeProvider } from './components/theme/ThemeProvider';
-import { ExplorerProvider, useExplorer } from './components/explorer/ExplorerContext';
+import { ExplorerProvider } from './components/explorer/ExplorerContext';
 import { Header } from './components/layout/Header';
 import { ReflectiveDivider } from './components/layout/ReflectiveDivider';
 import { Footer } from './components/layout/Footer';
@@ -34,7 +30,9 @@ import { PartExplorer } from './components/explorer/PartExplorer';
 import { MemberSlideshow } from './components/about/MemberSlideshow';
 import { AnimatedCheckbox } from './components/checklist/AnimatedCheckbox';
 import { MediaViewer, type MediaViewerPayload } from './components/viewer/MediaViewer';
-import { Tilt3D } from './components/ui/Tilt3D';
+import { Component3DViewer } from './components/viewer/Component3DViewer';
+import { ComponentsCarousel } from './components/components/ComponentsCarousel';
+import { ProcedureSection } from './components/procedure/ProcedureSection';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { img } from './lib/asset';
@@ -42,11 +40,10 @@ import { siteInfo } from './data/site';
 import { trainingData } from './data/training';
 import { vestData } from './data/vest';
 import { labelsData } from './data/labels';
-import { componentsIntro, systemComponents, type ComponentItem } from './data/components';
+import { componentsIntro } from './data/components';
 import { alertLevels, alertsIntro } from './data/alertLevels';
 import { ppeData } from './data/ppe';
 import { dontsList, dosList } from './data/dos-donts';
-import { procedureIntro, procedureSteps } from './data/procedure';
 import { troubleshootingIntro, troubleshootingIssues } from './data/troubleshooting';
 import { emergencyData } from './data/emergency';
 import { maintenanceGroups, maintenanceIntro, properStorageItems } from './data/maintenance';
@@ -82,17 +79,6 @@ const maintIconMap: Record<string, typeof Cpu> = {
 function ManualPage() {
   const reduced = useReducedMotion();
   const activeSection = useScrollSpy(sectionIds, 140);
-  const { setActiveFigureId, setSelectedPartId, jumpToPart } = useExplorer();
-
-  // Hero rotating alert vest
-  const [heroIdx, setHeroIdx] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
-  useEffect(() => {
-    if (reduced || heroPaused) return;
-    const id = window.setInterval(() => setHeroIdx((i) => (i + 1) % 3), 3500);
-    return () => window.clearInterval(id);
-  }, [reduced, heroPaused]);
-  const heroAlert = alertLevels[reduced ? 0 : heroIdx];
 
   // MediaViewer state
   const [viewerPayload, setViewerPayload] = useState<MediaViewerPayload | null>(null);
@@ -108,8 +94,9 @@ function ManualPage() {
     setViewerOpen(true);
   };
 
-  // Component modal
-  const [modalComp, setModalComp] = useState<ComponentItem | null>(null);
+  // Component 3D viewer state
+  const [comp3DOpen, setComp3DOpen] = useState(false);
+  const [comp3DIndex, setComp3DIndex] = useState(0);
 
   // Alert Levels selector
   const [selectedAlertIdx, setSelectedAlertIdx] = useState(0);
@@ -117,16 +104,6 @@ function ManualPage() {
 
   // Safety Do's/Don'ts mobile tab
   const [safetyTab, setSafetyTab] = useState<'dos' | 'donts'>('dos');
-
-  // Procedure state
-  const [stepIdx, setStepIdx] = useState(0);
-  const [photoIdx, setPhotoIdx] = useState(0);
-  const [viewAllSteps, setViewAllSteps] = useState(false);
-  const currentStep = procedureSteps[stepIdx];
-
-  useEffect(() => {
-    setPhotoIdx(0);
-  }, [stepIdx]);
 
   // Checklist
   const [checkedIds, setCheckedIds] = useLocalStorage<string[]>('preuse-checklist', []);
@@ -150,107 +127,91 @@ function ManualPage() {
         {/* 6.1 HERO */}
         <section
           id="hero"
-          className="relative min-h-[calc(100vh-72px)] flex flex-col items-center justify-center px-4 pt-12 pb-16 text-center overflow-hidden"
+          className="min-h-[calc(100svh-72px)] py-12 flex items-center"
         >
-          {/* Radiation pulse rings */}
-          {!reduced && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              {[0, 2.6, 5.2].map((delay) => (
-                <motion.div
-                  key={delay}
-                  initial={{ scale: 0.6, opacity: 0.06 }}
-                  animate={{ scale: 1.6, opacity: 0 }}
-                  transition={{ duration: 8, repeat: Infinity, delay, ease: 'easeOut' }}
-                  className="absolute h-96 w-96 rounded-full border border-primary"
-                />
-              ))}
-            </div>
-          )}
+          <div className="mx-auto w-full max-w-[1280px] px-[clamp(24px,5vw,88px)] grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 items-center">
+            {/* Left Column */}
+            <div className="text-left">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-primary mb-4">
+                USER MANUAL &amp; PROCEDURAL GUIDE
+              </p>
 
-          <div className="relative z-10 mx-auto max-w-4xl space-y-6">
-            <p className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-              USER MANUAL &amp; PROCEDURAL GUIDE
-            </p>
+              <h1 className="text-[clamp(2.25rem,6vw,3rem)] lg:text-[clamp(2.5rem,3.2vw+0.6rem,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.025em] max-w-[640px] text-text">
+                Vest-Clipped Wearable Radiation Safety Alert System
+                <span className="block text-primary">for Radiographic Testing</span>
+              </h1>
 
-            <h1 className="mx-auto max-w-[16ch] text-text">
-              Vest-Clipped Wearable Radiation{' '}
-              <span className="font-serif italic font-normal text-primary">Safety</span> Alert
-              System
-              <span className="block text-primary mt-1">for Radiographic Testing</span>
-            </h1>
+              <p className="text-[13px] font-medium uppercase tracking-[0.04em] text-text-muted border-l-[3px] border-primary pl-3 mt-6 mb-4">
+                BACHELOR OF ENGINEERING TECHNOLOGY MAJOR IN NONDESTRUCTIVE TESTING
+                <br />
+                COLLEGE OF ENGINEERING TECHNOLOGY · TUP-TAGUIG
+              </p>
 
-            <p className="mt-8 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-primary">
-              BACHELOR OF ENGINEERING TECHNOLOGY MAJOR IN NONDESTRUCTIVE TESTING · COLLEGE OF
-              ENGINEERING TECHNOLOGY
-            </p>
+              <p className="text-[17px] font-normal leading-[1.6] text-text-muted max-w-[520px]">
+                A portable monitoring and warning device designed to detect gamma radiation during
+                Radiographic Testing (RT) activities, integrated into a high-visibility reflectorized
+                vest.
+              </p>
 
-            <p className="mx-auto max-w-2xl text-base sm:text-lg text-text-muted leading-relaxed">
-              A portable monitoring and warning device designed to detect gamma radiation during
-              Radiographic Testing (RT) activities, integrated into a high-visibility reflectorized
-              vest.
-            </p>
-
-            {/* 2x2 Quick-Jump Buttons */}
-            <div className="mx-auto grid max-w-lg grid-cols-1 sm:grid-cols-2 gap-3 pt-10">
-              <a
-                href="#components"
-                className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-fg hover:opacity-95 transition-opacity"
-              >
-                System Components →
-              </a>
-              <a
-                href="#alerts"
-                className="rounded-lg border border-border bg-surface px-5 py-3 text-sm font-semibold text-text hover:border-primary transition-colors"
-              >
-                Alert Levels
-              </a>
-              <a
-                href="#safety"
-                className="rounded-lg border border-caution/60 bg-caution/10 px-5 py-3 text-sm font-semibold text-text hover:bg-caution/20 transition-colors"
-              >
-                Safety (Do&apos;s &amp; Don&apos;ts)
-              </a>
-              <a
-                href="#procedure"
-                className="rounded-lg border border-border bg-surface px-5 py-3 text-sm font-semibold text-text hover:border-primary transition-colors"
-              >
-                Procedural Manual (9 Steps)
-              </a>
-            </div>
-
-            {/* Hero Vest Rotation Stage */}
-            <div
-              onMouseEnter={() => setHeroPaused(true)}
-              onMouseLeave={() => setHeroPaused(false)}
-              className="relative mx-auto mt-8 max-w-md rounded-[20px] border border-border bg-surface/80 p-5 backdrop-blur-sm"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-xs font-semibold text-text">
-                  ● {heroAlert.name.toUpperCase()}
-                </span>
-                <span className="font-mono text-xs text-text-muted">{heroAlert.doseRange}</span>
+              {/* 2x2 Quick-Jump Buttons */}
+              <div className="grid grid-cols-1 sm:grid-cols-[245px_245px] gap-3 mt-7">
+                <a
+                  href="#components"
+                  className="h-[44px] px-4 rounded-[10px] bg-primary text-primary-fg text-[15px] font-semibold flex items-center justify-start hover:opacity-95 transition-opacity"
+                >
+                  System Components →
+                </a>
+                <a
+                  href="#alerts"
+                  className="h-[44px] px-4 rounded-[10px] bg-white text-[#111614] border border-[#E4E2DA] text-[15px] font-semibold flex items-center justify-start hover:border-primary transition-colors"
+                >
+                  Alert Levels
+                </a>
+                <a
+                  href="#safety"
+                  className="h-[44px] px-4 rounded-[10px] bg-white text-[#111614] border border-[#E4E2DA] text-[15px] font-semibold flex items-center justify-start hover:border-primary transition-colors"
+                >
+                  Safety (Do&apos;s &amp; Don&apos;ts)
+                </a>
+                <a
+                  href="#procedure"
+                  className="h-[44px] px-4 rounded-[10px] bg-white text-[#111614] border border-[#E4E2DA] text-[15px] font-semibold flex items-center justify-start hover:border-primary transition-colors"
+                >
+                  Procedural Manual (9 Steps)
+                </a>
               </div>
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={heroAlert.id}
-                  src={img(heroAlert.image)}
-                  alt={heroAlert.alt}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.7 }}
-                  className="mx-auto h-64 w-auto object-contain"
-                />
-              </AnimatePresence>
             </div>
 
-            <a
-              href="#training"
-              aria-label="Scroll to manual"
-              className="inline-flex pt-4 text-text-muted hover:text-primary"
-            >
-              <ChevronDown className="h-6 w-6 animate-bounce" />
-            </a>
+            {/* Right Column: Vest Showcase */}
+            <div className="grid grid-cols-2 gap-5 max-w-[560px] lg:max-w-[620px] mx-auto lg:mx-0 lg:justify-self-end w-full items-start cursor-default">
+              <motion.div
+                animate={reduced ? undefined : { y: [-6, 6, -6] }}
+                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                className="rounded-[20px] border border-[#E4E2DA] bg-white p-[14px] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)]"
+              >
+                <div className="h-[240px] sm:h-[clamp(340px,50vh,450px)] w-full bg-white flex items-center justify-center">
+                  <img
+                    src={img('figures/vest-front-clean.png')}
+                    alt="Vest front"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              </motion.div>
+
+              <motion.div
+                animate={reduced ? undefined : { y: [-6, 6, -6] }}
+                transition={{ duration: 6, repeat: Infinity, delay: 1.5, ease: 'easeInOut' }}
+                className="sm:mt-[58px] rounded-[20px] border border-[#E4E2DA] bg-white p-[14px] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)]"
+              >
+                <div className="h-[240px] sm:h-[clamp(340px,50vh,450px)] w-full bg-white flex items-center justify-center">
+                  <img
+                    src={img('figures/vest-back-clean.png')}
+                    alt="Vest back"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              </motion.div>
+            </div>
           </div>
         </section>
 
@@ -338,43 +299,19 @@ function ManualPage() {
               </div>
             </div>
 
-            {/* 3. Electronic Device Assembly & 13-Component Bento Grid */}
+            {/* 3. Electronic Device Assembly & 13-Component Carousel */}
             <div className="space-y-6">
-              <h3>Electronic Device Assembly and Components</h3>
-              <p className="text-sm sm:text-base text-text-muted max-w-[70ch]">
+              <h3 className="t-h3">Electronic Device Assembly and Components</h3>
+              <p className="t-body text-text-muted max-w-[72ch]">
                 {componentsIntro}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {systemComponents.map((c) => {
-                  const isFeature = c.number === 6 || c.number === 9;
-                  return (
-                    <button
-                      key={c.number}
-                      type="button"
-                      onClick={() => setModalComp(c)}
-                      className={cn(
-                        'group text-left rounded-[14px] border border-border bg-surface p-5 hover:border-primary transition-all flex flex-col justify-between space-y-3',
-                        isFeature && 'sm:col-span-2'
-                      )}
-                    >
-                      <div className="flex items-center justify-between w-full">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary font-mono text-xs font-bold text-primary-fg">
-                          {c.number}
-                        </span>
-                        {c.specs && <SpecChip>{c.specs}</SpecChip>}
-                      </div>
-                      <Tilt3D src={img(c.image)} alt={c.name} className="h-24 w-auto" />
-                      <div>
-                        <h4 className="font-display font-bold text-base text-text">{c.name}</h4>
-                        <p className="mt-1 text-xs text-text-muted line-clamp-2">
-                          {c.description}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+              <ComponentsCarousel
+                onOpen3D={(idx) => {
+                  setComp3DIndex(idx);
+                  setComp3DOpen(true);
+                }}
+              />
             </div>
           </div>
         </section>
@@ -417,17 +354,10 @@ function ManualPage() {
             {/* Bento Stage */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div
-                onClick={() =>
-                  openImageViewer({
-                    kind: 'image',
-                    src: img(activeAlert.image),
-                    alt: activeAlert.alt,
-                    title: activeAlert.name,
-                    subtitle: activeAlert.doseRange,
-                    description: `${activeAlert.led} · ${activeAlert.buzzer} · ${activeAlert.vibration}`,
-                    meta: activeAlert.actions,
-                  })
-                }
+                onClick={() => {
+                  setViewerPayload({ kind: 'alert', initialIndex: selectedAlertIdx });
+                  setViewerOpen(true);
+                }}
                 className="lg:col-span-5 rounded-[20px] border border-border bg-surface p-6 flex items-center justify-center cursor-zoom-in hover:border-primary transition-colors"
               >
                 <img
@@ -608,164 +538,16 @@ function ManualPage() {
         <ReflectiveDivider />
 
         {/* 6.7 PROCEDURAL MANUAL */}
-        <section id="procedure" className="bg-bg py-[72px] lg:py-[112px] px-4">
-          <div className="mx-auto max-w-[1200px] space-y-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHeader
-                eyebrow="Procedural Manual"
-                title="Operating Procedure"
-                accentWord="Procedure"
-                intro={procedureIntro}
-              />
-              <button
-                type="button"
-                onClick={() => setViewAllSteps((v) => !v)}
-                className="rounded-lg border border-border bg-surface px-4 py-2 text-xs font-semibold text-text hover:border-primary"
-              >
-                {viewAllSteps ? 'Interactive Stepper' : 'View all steps'}
-              </button>
-            </div>
-
-            {!viewAllSteps ? (
-              <div className="space-y-6">
-                <div className="flex items-center gap-2 overflow-x-auto py-1">
-                  {procedureSteps.map((s, idx) => (
-                    <button
-                      key={s.step}
-                      type="button"
-                      onClick={() => setStepIdx(idx)}
-                      className={cn(
-                        'h-9 w-9 shrink-0 rounded-full font-mono text-xs font-bold border transition-all',
-                        idx === stepIdx
-                          ? 'border-primary bg-primary text-primary-fg scale-110'
-                          : idx < stepIdx
-                            ? 'border-primary/50 bg-primary-soft text-primary'
-                            : 'border-border bg-surface text-text-muted'
-                      )}
-                    >
-                      {s.step}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="rounded-[20px] border border-border bg-surface p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-                  <div className="space-y-3">
-                    <div className="relative flex h-72 items-center justify-center rounded-[14px] border border-border bg-surface-2 p-3 overflow-hidden">
-                      <img
-                        src={img(currentStep.photos[photoIdx] ?? currentStep.photos[0])}
-                        alt={`Step ${currentStep.step}`}
-                        onClick={() =>
-                          openImageViewer({
-                            kind: 'image',
-                            src: img(currentStep.photos[photoIdx] ?? currentStep.photos[0]),
-                            alt: `Step ${currentStep.step}`,
-                            title: `Step ${currentStep.step} of 9`,
-                            subtitle:
-                              currentStep.photos.length > 1
-                                ? `Photo ${photoIdx + 1} / ${currentStep.photos.length}`
-                                : 'Operating Procedure',
-                            description: currentStep.instruction,
-                          })
-                        }
-                        className="h-full w-auto object-contain cursor-zoom-in"
-                      />
-                      {currentStep.photos.length > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            aria-label="Previous photo"
-                            onClick={() =>
-                              setPhotoIdx(
-                                (p) => (p - 1 + currentStep.photos.length) % currentStep.photos.length
-                              )
-                            }
-                            className="absolute left-2 rounded-full border border-border bg-surface/90 p-1.5"
-                          >
-                            <ChevronLeft className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label="Next photo"
-                            onClick={() =>
-                              setPhotoIdx((p) => (p + 1) % currentStep.photos.length)
-                            }
-                            className="absolute right-2 rounded-full border border-border bg-surface/90 p-1.5"
-                          >
-                            <ChevronRight className="h-4 w-4" />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                    {currentStep.photos.length > 1 && (
-                      <div className="flex justify-center gap-1.5">
-                        {currentStep.photos.map((_, pIdx) => (
-                          <button
-                            key={pIdx}
-                            type="button"
-                            onClick={() => setPhotoIdx(pIdx)}
-                            className={cn(
-                              'h-2 w-2 rounded-full',
-                              pIdx === photoIdx ? 'bg-primary' : 'bg-border'
-                            )}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-6">
-                    <p className="font-mono text-sm font-bold text-primary">
-                      STEP {String(currentStep.step).padStart(2, '0')} / 09
-                    </p>
-                    <p className="text-xl font-medium text-text leading-relaxed">
-                      {currentStep.instruction}
-                    </p>
-                    <div className="flex items-center gap-2 pt-2">
-                      <button
-                        type="button"
-                        disabled={stepIdx === 0}
-                        onClick={() => setStepIdx((i) => i - 1)}
-                        className="rounded-lg border border-border bg-surface-2 px-4 py-2 text-sm font-medium disabled:opacity-40"
-                      >
-                        Prev
-                      </button>
-                      <button
-                        type="button"
-                        disabled={stepIdx === procedureSteps.length - 1}
-                        onClick={() => setStepIdx((i) => i + 1)}
-                        className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-fg disabled:opacity-40"
-                      >
-                        Next
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {procedureSteps.map((s) => (
-                  <div
-                    key={s.step}
-                    className="rounded-[14px] border border-border bg-surface p-5 grid grid-cols-1 md:grid-cols-[1fr_220px] gap-4 items-center"
-                  >
-                    <div>
-                      <p className="font-mono text-xs font-bold text-primary mb-1">
-                        STEP {String(s.step).padStart(2, '0')}
-                      </p>
-                      <p className="text-base text-text">{s.instruction}</p>
-                    </div>
-                    <img
-                      src={img(s.photos[0])}
-                      alt={`Step ${s.step}`}
-                      loading="lazy"
-                      className="h-28 w-full rounded-lg border border-border bg-surface-2 object-contain"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+        <ProcedureSection
+          onOpenStepViewer={(sIdx, pIdx) => {
+            setViewerPayload({
+              kind: 'step',
+              initialStepIndex: sIdx,
+              initialPhotoIndex: pIdx,
+            });
+            setViewerOpen(true);
+          }}
+        />
 
         <ReflectiveDivider />
 
@@ -860,45 +642,53 @@ function ManualPage() {
             <SectionHeader
               eyebrow="Care and Maintenance"
               title="Care & Maintenance"
-              accentWord="Maintenance"
               intro={maintenanceIntro}
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
               {maintenanceGroups.map((g) => {
                 const Icon = maintIconMap[g.iconName] ?? Cpu;
-                const isBattery = g.id === 'battery';
                 return (
                   <div
                     key={g.id}
-                    className={cn(
-                      'rounded-[14px] border border-border bg-surface p-5 space-y-3',
-                      isBattery && 'md:col-span-2'
-                    )}
+                    className="h-full rounded-[14px] border border-border bg-surface p-7 flex flex-col space-y-4"
                   >
-                    <div className="flex items-center gap-2 font-bold text-base text-text">
-                      <Icon className="h-5 w-5 text-primary" />
-                      <span>
+                    <div className="flex items-center gap-2.5 font-semibold text-base text-text whitespace-nowrap">
+                      <Icon className="h-5 w-5 text-primary shrink-0" />
+                      <span className="t-num truncate">
                         {g.number}. {g.title}
                       </span>
                     </div>
-                    <ul className="space-y-1.5 text-sm text-text-muted list-disc list-inside">
+                    <ul
+                      style={{ textAlign: 'justify', hyphens: 'auto' }}
+                      className="space-y-2.5 text-sm text-text-muted list-disc list-outside ml-4"
+                    >
                       {g.items.map((item, i) => (
-                        <li key={i}>{item}</li>
+                        <li key={i} className="leading-relaxed">
+                          {item}
+                        </li>
                       ))}
                     </ul>
                   </div>
                 );
               })}
-            </div>
 
-            <div className="rounded-[14px] border border-border bg-surface p-5 space-y-2">
-              <h3 className="text-base font-bold text-text">Proper Storage</h3>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-text-muted">
-                {properStorageItems.map((item, i) => (
-                  <li key={i}>• {item}</li>
-                ))}
-              </ul>
+              <div className="h-full rounded-[14px] border border-border bg-surface p-7 flex flex-col space-y-4">
+                <div className="flex items-center gap-2.5 font-semibold text-base text-text whitespace-nowrap">
+                  <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
+                  <span>Proper Storage</span>
+                </div>
+                <ul
+                  style={{ textAlign: 'justify', hyphens: 'auto' }}
+                  className="space-y-2.5 text-sm text-text-muted list-disc list-outside ml-4"
+                >
+                  {properStorageItems.map((item, i) => (
+                    <li key={i} className="leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             <Callout variant="reminder" title={reminders.maintenance.title}>
@@ -969,7 +759,7 @@ function ManualPage() {
                   <h3 className="text-xl font-bold text-text">Pre-Use Checklist</h3>
                   <p className="text-sm text-text-muted mt-1">{checklistIntro}</p>
                 </div>
-                <div className="no-print flex items-center gap-2">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setCheckedIds([])}
@@ -977,14 +767,6 @@ function ManualPage() {
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Reset</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-fg"
-                  >
-                    <Printer className="h-3.5 w-3.5" />
-                    <span>Print</span>
                   </button>
                 </div>
               </div>
@@ -1036,46 +818,11 @@ function ManualPage() {
 
       <MediaViewer payload={viewerPayload} open={viewerOpen} onOpenChange={setViewerOpen} />
 
-      {/* Component Detail Dialog */}
-      <Dialog.Root open={Boolean(modalComp)} onOpenChange={(v) => !v && setModalComp(null)}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-[20px] border border-border bg-surface p-6 shadow-2xl space-y-4">
-            {modalComp && (
-              <>
-                <Dialog.Title className="font-display text-lg font-bold text-text">
-                  {modalComp.number}. {modalComp.name}
-                </Dialog.Title>
-                <div className="flex h-40 items-center justify-center rounded-xl bg-surface-2 p-3">
-                  <img
-                    src={img(modalComp.image)}
-                    alt={modalComp.name}
-                    className="h-full w-auto object-contain"
-                  />
-                </div>
-                <p className="text-sm text-text-muted">{modalComp.description}</p>
-                {modalComp.specs && <SpecChip>{modalComp.specs}</SpecChip>}
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const fig = modalComp.figView;
-                      const pid = modalComp.partId;
-                      setModalComp(null);
-                      setActiveFigureId(fig);
-                      setSelectedPartId(pid);
-                      jumpToPart(fig, pid);
-                    }}
-                    className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-fg"
-                  >
-                    Locate in exploded view
-                  </button>
-                </div>
-              </>
-            )}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <Component3DViewer
+        initialIndex={comp3DIndex}
+        open={comp3DOpen}
+        onOpenChange={setComp3DOpen}
+      />
     </div>
   );
 }

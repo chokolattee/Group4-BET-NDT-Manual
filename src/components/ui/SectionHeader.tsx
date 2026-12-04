@@ -1,9 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { fadeUp } from '../../lib/motion';
 
 export function SectionHeader({
   eyebrow,
   title,
-  accentWord,
   intro,
 }: {
   eyebrow: string;
@@ -13,18 +13,6 @@ export function SectionHeader({
 }) {
   const reduced = useReducedMotion();
 
-  const renderTitle = () => {
-    if (!accentWord || !title.includes(accentWord)) return title;
-    const parts = title.split(accentWord);
-    return (
-      <>
-        {parts[0]}
-        <span className="font-serif italic font-normal text-primary">{accentWord}</span>
-        {parts[1]}
-      </>
-    );
-  };
-
   return (
     <div className="space-y-3 mb-8">
       <div className="flex items-center gap-3">
@@ -32,15 +20,31 @@ export function SectionHeader({
           initial={reduced ? { width: 32 } : { width: 0 }}
           whileInView={{ width: 32 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.35 }}
           className="h-0.5 bg-primary inline-block"
         />
-        <span className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-          {eyebrow}
-        </span>
+        <span className="t-label uppercase text-primary">{eyebrow}</span>
       </div>
-      <h2 className="text-text">{renderTitle()}</h2>
-      {intro && <p className="text-base text-text-muted max-w-[70ch] leading-relaxed">{intro}</p>}
+      <motion.h2
+        variants={reduced ? undefined : fadeUp}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true }}
+        className="t-h2 text-text"
+      >
+        {title}
+      </motion.h2>
+      {intro && (
+        <motion.p
+          variants={reduced ? undefined : fadeUp}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+          className="t-body text-text-muted max-w-[72ch]"
+        >
+          {intro}
+        </motion.p>
+      )}
     </div>
   );
 }

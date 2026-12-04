@@ -24,10 +24,10 @@ const config: Config = {
         danger: 'var(--danger)',
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Inter"', 'system-ui', 'sans-serif'],
         sans: ['"Inter"', 'system-ui', 'sans-serif'],
-        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        serif: ['"Inter"', 'system-ui', 'sans-serif'],
+        mono: ['"Inter"', 'system-ui', 'sans-serif'],
       },
     },
   },

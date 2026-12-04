@@ -35,29 +35,34 @@ export function Header({ activeSection }: { activeSection: string }) {
   return (
     <header
       className={cn(
-        'no-print sticky top-0 z-40 h-[72px] bg-bg/70 backdrop-blur-[12px] transition-colors',
+        'no-print sticky top-0 z-40 h-[72px] w-full bg-bg/80 backdrop-blur-[12px] transition-colors duration-150',
         scrolled && 'border-b border-border'
       )}
     >
-      <div className="mx-auto grid h-full max-w-[1280px] grid-cols-[auto_1fr_auto] items-center gap-6 lg:gap-12 px-5 lg:px-8">
-        {/* Left: Wordmark + Pill on one line */}
-        <a href="#hero" className="flex items-center gap-2.5 whitespace-nowrap">
-          <span className="font-display text-[17px] font-bold tracking-tight text-text whitespace-nowrap">
-            Operational Manual
-          </span>
-          <span className="rounded-full bg-primary px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-primary-fg whitespace-nowrap">
-            Group 4 · BET-NDT
+      <div className="flex h-full w-full items-center justify-between px-4 lg:px-8 whitespace-nowrap">
+        {/* Left: 2-line wordmark */}
+        <a href="#hero" className="flex flex-col justify-center whitespace-nowrap">
+          <div className="flex items-center gap-2">
+            <span className="text-[18px] font-extrabold uppercase leading-none tracking-tight text-text">
+              OPERATIONAL MANUAL
+            </span>
+            <span className="rounded border border-primary px-1.5 py-0.5 text-[11px] font-semibold uppercase leading-none text-primary">
+              GROUP 4
+            </span>
+          </div>
+          <span className="mt-1 text-[11px] font-medium uppercase leading-none text-text-muted">
+            BET-NDT · TUP-TAGUIG
           </span>
         </a>
 
-        {/* Center: 5 links */}
-        <nav aria-label="Primary" className="hidden lg:flex items-center justify-center gap-9">
+        {/* Center: Nav links (40px gap) */}
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-10">
           {primaryLinks.map((l) => (
             <a
               key={l.id}
               href={`#${l.id}`}
               className={cn(
-                'relative py-1 text-[12px] font-semibold uppercase tracking-[0.1em] whitespace-nowrap transition-colors',
+                'relative py-1 text-[13px] font-semibold uppercase whitespace-nowrap transition-colors duration-150',
                 activeSection === l.id ? 'text-primary' : 'text-text-muted hover:text-text'
               )}
             >
@@ -72,7 +77,7 @@ export function Header({ activeSection }: { activeSection: string }) {
             <Popover.Trigger asChild>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 py-1 text-[12px] font-semibold uppercase tracking-[0.1em] whitespace-nowrap text-text-muted hover:text-text"
+                className="inline-flex items-center gap-1 py-1 text-[13px] font-semibold uppercase whitespace-nowrap text-text-muted hover:text-text transition-colors duration-150"
               >
                 <span>More</span>
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -87,7 +92,7 @@ export function Header({ activeSection }: { activeSection: string }) {
                   <a
                     key={l.id}
                     href={`#${l.id}`}
-                    className="block rounded px-3 py-2 text-xs font-semibold uppercase tracking-wider text-text-muted hover:bg-surface-2 hover:text-text"
+                    className="block rounded px-3 py-2 text-xs font-semibold uppercase text-text-muted hover:bg-surface-2 hover:text-text transition-colors duration-150"
                   >
                     {l.label}
                   </a>
@@ -97,13 +102,13 @@ export function Header({ activeSection }: { activeSection: string }) {
           </Popover.Root>
         </nav>
 
-        {/* Right: About Us + Icon-only Theme + Mobile Hamburger */}
-        <div className="flex items-center justify-end gap-3">
+        {/* Right: About Us -> outlined button + Theme */}
+        <div className="flex items-center gap-3 shrink-0">
           <a
             href="#about"
-            className="hidden sm:inline-flex items-center text-xs font-semibold text-text-muted hover:text-primary whitespace-nowrap transition-colors"
+            className="hidden sm:inline-flex h-10 items-center rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-text hover:border-primary transition-colors duration-150 whitespace-nowrap"
           >
-            About Us
+            About Us →
           </a>
           <ThemePanel />
           <button
@@ -126,7 +131,7 @@ export function Header({ activeSection }: { activeSection: string }) {
                 key={l.id}
                 href={`#${l.id}`}
                 onClick={() => setMobileOpen(false)}
-                className="block rounded-lg border border-border bg-surface px-4 py-3 text-sm font-semibold uppercase tracking-wider text-text hover:border-primary"
+                className="block rounded-lg border border-border bg-surface px-4 py-3 text-sm font-semibold uppercase text-text hover:border-primary"
               >
                 {l.label}
               </a>
@@ -134,7 +139,7 @@ export function Header({ activeSection }: { activeSection: string }) {
             <a
               href="#about"
               onClick={() => setMobileOpen(false)}
-              className="block rounded-lg border border-primary bg-primary-soft px-4 py-3 text-sm font-semibold uppercase tracking-wider text-primary"
+              className="block rounded-lg border border-primary bg-primary-soft px-4 py-3 text-sm font-semibold uppercase text-primary"
             >
               About Us →
             </a>
