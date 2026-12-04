@@ -1,0 +1,90 @@
+/* Semantic safety colors (FIXED — never change with theme toggle) */
+:root {
+  --safe: #16a34a;
+  --caution: #eab308;
+  --caution-text: #a16207;
+  --danger: #dc2626;
+}
+
+/* Dark mode (default) */
+[data-mode='dark'] {
+  --bg: #0a0d0c;
+  --surface: #111513;
+  --surface-2: #171c1a;
+  --border: #232a27;
+  --text: #ecf1ee;
+  --text-muted: #93a29a;
+}
+
+/* Light mode */
+[data-mode='light'] {
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --surface-2: #f0f1ec;
+  --border: #dcddd5;
+  --text: #111614;
+  --text-muted: #56625b;
+}
+
+/* Accent: Green (default) */
+[data-accent='green'] {
+  --primary: #16a34a;
+  --primary-strong: #14532d;
+  --primary-fg: #ffffff;
+  --primary-glow: rgba(34, 197, 94, 0.35);
+  --hivis: #c6f432;
+}
+[data-accent='green'][data-mode='dark'] {
+  --primary-soft: rgba(22, 163, 74, 0.14);
+  --surface: color-mix(in srgb, #111513 97%, #16a34a 3%);
+}
+[data-accent='green'][data-mode='light'] {
+  --primary-soft: #ecfdf3;
+}
+
+/* Accent: Yellow */
+[data-accent='yellow'] {
+  --primary: #ca8a04;
+  --primary-strong: #854d0e;
+  --primary-fg: #1c1917;
+  --primary-glow: rgba(234, 179, 8, 0.35);
+  --hivis: #fde047;
+}
+[data-accent='yellow'][data-mode='dark'] {
+  --primary-soft: rgba(202, 138, 4, 0.16);
+  --surface: color-mix(in srgb, #111513 97%, #ca8a04 3%);
+}
+[data-accent='yellow'][data-mode='light'] {
+  --primary-soft: #fefce8;
+}
+
+/* Accent: Red */
+[data-accent='red'] {
+  --primary: #dc2626;
+  --primary-strong: #7f1d1d;
+  --primary-fg: #ffffff;
+  --primary-glow: rgba(239, 68, 68, 0.35);
+  --hivis: #f87171;
+}
+[data-accent='red'][data-mode='dark'] {
+  --primary-soft: rgba(220, 38, 38, 0.15);
+  --surface: color-mix(in srgb, #111513 97%, #dc2626 3%);
+}
+[data-accent='red'][data-mode='light'] {
+  --primary-soft: #fef2f2;
+}
+
+html {
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+body {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    transition: none !important;
+  }
+}
