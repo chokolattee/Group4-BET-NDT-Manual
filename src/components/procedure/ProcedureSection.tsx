@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, CheckCircle2, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { Check, CheckCircle2, Play, X } from 'lucide-react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { A11y, EffectCards, Keyboard, Mousewheel } from 'swiper/modules';
 import { procedureIntro, procedureSteps } from '../../data/procedure';
 import { img } from '../../lib/asset';
 import { slideX, scaleIn } from '../../lib/motion';
@@ -111,43 +113,49 @@ export function ProcedureSection({
             {/* Photo */}
             <div className="space-y-3">
               <div className="relative min-h-[300px] sm:min-h-[380px] rounded-[14px] border border-border bg-surface-2 p-4 flex items-center justify-center overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={`${currentStep.step}-${photoIdx}`}
-                    src={img(currentStep.photos[photoIdx] ?? currentStep.photos[0])}
-                    alt={`Step ${currentStep.step}`}
-                    variants={reduced ? undefined : slideX(dir)}
-                    initial={reduced ? { opacity: 0 } : 'enter'}
-                    animate={reduced ? { opacity: 1 } : 'center'}
-                    exit={reduced ? { opacity: 0 } : 'exit'}
-                    onClick={() => onOpenStepViewer(stepIdx, photoIdx)}
-                    className="max-h-[360px] w-full max-w-[460px] object-contain cursor-zoom-in"
-                  />
-                </AnimatePresence>
-
-                {currentStep.photos.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Previous photo"
-                      onClick={() =>
-                        setPhotoIdx(
-                          (p) => (p - 1 + currentStep.photos.length) % currentStep.photos.length
-                        )
-                      }
-                      className="absolute left-3 rounded-full border border-border bg-surface/90 p-2"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next photo"
-                      onClick={() => setPhotoIdx((p) => (p + 1) % currentStep.photos.length)}
-                      className="absolute right-3 rounded-full border border-border bg-surface/90 p-2"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </>
+                {currentStep.photos.length > 1 ? (
+                  <Swiper
+                    key={currentStep.step}
+                    modules={[EffectCards, Keyboard, Mousewheel, A11y]}
+                    effect={reduced ? 'slide' : 'cards'}
+                    cardsEffect={{
+                      perSlideOffset: 8,
+                      perSlideRotate: 2,
+                      slideShadows: false,
+                    }}
+                    grabCursor
+                    keyboard={{ enabled: true }}
+                    mousewheel={{ forceToAxis: true, releaseOnEdges: true }}
+                    onSlideChange={(s) => setPhotoIdx(s.activeIndex)}
+                    className="w-full max-w-[380px]"
+                  >
+                    {currentStep.photos.map((photo, idx) => (
+                      <SwiperSlide key={photo}>
+                        <div className="rounded-xl border border-border bg-surface p-2 flex items-center justify-center h-[320px]">
+                          <img
+                            src={img(photo)}
+                            alt={`Step ${currentStep.step} photo ${idx + 1}`}
+                            onClick={() => onOpenStepViewer(stepIdx, idx)}
+                            className="max-h-[300px] w-full object-contain cursor-zoom-in"
+                          />
+                        </div>
+                      </SwiperSlide>
+                    ))}
+                  </Swiper>
+                ) : (
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={currentStep.step}
+                      src={img(currentStep.photos[0])}
+                      alt={`Step ${currentStep.step}`}
+                      variants={reduced ? undefined : slideX(dir)}
+                      initial={reduced ? { opacity: 0 } : 'enter'}
+                      animate={reduced ? { opacity: 1 } : 'center'}
+                      exit={reduced ? { opacity: 0 } : 'exit'}
+                      onClick={() => onOpenStepViewer(stepIdx, 0)}
+                      className="max-h-[360px] w-full max-w-[460px] object-contain cursor-zoom-in"
+                    />
+                  </AnimatePresence>
                 )}
               </div>
 

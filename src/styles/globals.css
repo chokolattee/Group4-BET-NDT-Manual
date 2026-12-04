@@ -66,3 +66,96 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Visible styled horizontal scrollbar */
+.h-scroll-track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) var(--border);
+}
+
+.h-scroll-track::-webkit-scrollbar {
+  height: 8px;
+}
+
+.h-scroll-track::-webkit-scrollbar-track {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.h-scroll-track::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+/* Visible styled horizontal scrollbar */
+.h-scroll-track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) var(--border);
+}
+
+.h-scroll-track::-webkit-scrollbar {
+  height: 8px;
+}
+
+.h-scroll-track::-webkit-scrollbar-track {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.h-scroll-track::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+/* Swiper custom scrollbar (8px, accent thumb, radius 4px) */
+.swiper-scrollbar-horizontal {
+  height: 8px !important;
+  background: var(--border) !important;
+  border-radius: 4px !important;
+  position: relative !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  margin-top: 12px;
+}
+
+.swiper-scrollbar-drag {
+  background: var(--primary) !important;
+  border-radius: 4px !important;
+  cursor: grab;
+}
+
+.swiper-button-prev,
+.swiper-button-next {
+  display: none !important;
+}
+
+.comp-scrollbar {
+  position: relative !important;
+  height: 8px !important;
+  margin-top: 16px !important;
+  background: var(--border) !important;
+  border-radius: 4px !important;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.comp-scrollbar .swiper-scrollbar-drag {
+  background: var(--primary) !important;
+  border-radius: 4px !important;
+  cursor: grab;
+}
+
+.comp-scrollbar .swiper-scrollbar-drag:active {
+  cursor: grabbing;
+}

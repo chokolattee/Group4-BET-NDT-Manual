@@ -1,6 +1,19 @@
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import type { Swiper as SwiperType } from 'swiper';
+import {
+  A11y,
+  EffectCreative,
+  FreeMode,
+  Keyboard,
+  Mousewheel,
+  Navigation,
+  Scrollbar,
+  Thumbs,
+} from 'swiper/modules';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { X } from 'lucide-react';
 import { systemComponents } from '../../data/components';
 import { img } from '../../lib/asset';
 import { cn } from '../../lib/utils';
@@ -14,26 +27,19 @@ export function Component3DViewer({
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const reduced = useReducedMotion();
   const [index, setIndex] = useState(initialIndex);
+  const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
+  const [mainSwiper, setMainSwiper] = useState<SwiperType | null>(null);
 
   useEffect(() => {
     setIndex(initialIndex);
-  }, [initialIndex]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % systemComponents.length);
-      if (e.key === 'ArrowLeft')
-        setIndex((i) => (i - 1 + systemComponents.length) % systemComponents.length);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open]);
+    if (mainSwiper && !mainSwiper.destroyed) {
+      mainSwiper.slideTo(initialIndex, 0);
+    }
+  }, [initialIndex, open, mainSwiper]);
 
   const comp = systemComponents[index];
-  const prevIdx = (index - 1 + systemComponents.length) % systemComponents.length;
-  const nextIdx = (index + 1) % systemComponents.length;
 
   const getSrc = (idx: number) => {
     const c = systemComponents[idx];
@@ -52,7 +58,7 @@ export function Component3DViewer({
           {/* Top bar */}
           <div className="flex items-center justify-between">
             <span className="t-label t-num uppercase text-text-muted">
-              Component {String(comp.number).padStart(2, '0')} / {systemComponents.length}
+              Component {String(index + 1).padStart(2, '0')} / {systemComponents.length}
             </span>
             <Dialog.Close asChild>
               <button
@@ -65,49 +71,67 @@ export function Component3DViewer({
             </Dialog.Close>
           </div>
 
-          {/* Center card + side cards */}
-          <div className="relative my-auto flex items-center justify-center gap-6 py-6">
-            <button
-              type="button"
-              aria-label="Previous component"
-              onClick={() => setIndex(prevIdx)}
-              className="z-20 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text shadow-md hover:border-primary transition-colors duration-150"
+          {/* 3D Creative Swiper */}
+          <div className="my-auto py-4 w-full max-w-5xl mx-auto space-y-6">
+            <Swiper
+              modules={[
+                Navigation,
+                Scrollbar,
+                Mousewheel,
+                Keyboard,
+                A11y,
+                Thumbs,
+                EffectCreative,
+              ]}
+              onSwiper={setMainSwiper}
+              initialSlide={initialIndex}
+              effect={reduced ? 'slide' : 'creative'}
+              speed={reduced ? 0 : 600}
+              grabCursor
+              centeredSlides
+              slidesPerView={1.15}
+              breakpoints={{
+                640: { slidesPerView: 1.4 },
+              }}
+              creativeEffect={{
+                prev: { translate: ['-75%', 0, -200], rotate: [0, 25, 0], opacity: 0.4 },
+                next: { translate: ['75%', 0, -200], rotate: [0, -25, 0], opacity: 0.4 },
+              }}
+              keyboard={{ enabled: true }}
+              mousewheel={{ forceToAxis: true, releaseOnEdges: true }}
+              navigation
+              scrollbar={{ draggable: true, hide: false }}
+              thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
+              onSlideChange={(s) => setIndex(s.activeIndex)}
+              className="pb-4"
             >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
+              {systemComponents.map((c, idx) => (
+                <SwiperSlide key={c.number}>
+                  <div className="mx-auto max-w-[560px] h-[280px] sm:h-[380px] rounded-[14px] border border-border bg-white p-6 flex items-center justify-center">
+                    <img
+                      src={getSrc(idx)}
+                      onError={(e) => {
+                        e.currentTarget.src = img(c.image);
+                        e.currentTarget.className = 'h-full w-full object-contain mix-blend-multiply';
+                      }}
+                      alt={c.name}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
 
-            {/* Left neighbor */}
-            <button
-              type="button"
-              onClick={() => setIndex(prevIdx)}
-              className="hidden lg:flex w-56 h-44 shrink-0 scale-80 opacity-40 rounded-xl border border-border bg-white p-4 items-center justify-center hover:opacity-60 transition-opacity duration-150"
-            >
-              <img
-                src={getSrc(prevIdx)}
-                onError={(e) => {
-                  e.currentTarget.src = img(systemComponents[prevIdx].image);
-                  e.currentTarget.className = 'h-full w-full object-contain mix-blend-multiply';
-                }}
-                alt={systemComponents[prevIdx].name}
-                className="h-full w-full object-contain"
-              />
-            </button>
-
-            {/* Center card */}
-            <div className="w-full max-w-[560px] flex flex-col items-center text-center space-y-5">
-              <div className="w-full h-[300px] sm:h-[420px] rounded-[14px] border border-border bg-white p-6 flex items-center justify-center">
-                <img
-                  src={getSrc(index)}
-                  onError={(e) => {
-                    e.currentTarget.src = img(comp.image);
-                    e.currentTarget.className = 'h-full w-full object-contain mix-blend-multiply';
-                  }}
-                  alt={comp.name}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-
-              <div className="space-y-2.5 max-w-[640px]">
+            {/* Crossfading description below */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={comp.number}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduced ? 0 : 0.25 }}
+                className="mx-auto max-w-[640px] text-center space-y-2"
+              >
                 <span className="t-num inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-fg">
                   {comp.number}
                 </span>
@@ -118,62 +142,45 @@ export function Component3DViewer({
                 {comp.specs && (
                   <p className="t-num text-[16px] font-medium text-text pt-1">{comp.specs}</p>
                 )}
-              </div>
-            </div>
-
-            {/* Right neighbor */}
-            <button
-              type="button"
-              onClick={() => setIndex(nextIdx)}
-              className="hidden lg:flex w-56 h-44 shrink-0 scale-80 opacity-40 rounded-xl border border-border bg-white p-4 items-center justify-center hover:opacity-60 transition-opacity duration-150"
-            >
-              <img
-                src={getSrc(nextIdx)}
-                onError={(e) => {
-                  e.currentTarget.src = img(systemComponents[nextIdx].image);
-                  e.currentTarget.className = 'h-full w-full object-contain mix-blend-multiply';
-                }}
-                alt={systemComponents[nextIdx].name}
-                className="h-full w-full object-contain"
-              />
-            </button>
-
-            <button
-              type="button"
-              aria-label="Next component"
-              onClick={() => setIndex(nextIdx)}
-              className="z-20 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text shadow-md hover:border-primary transition-colors duration-150"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
+              </motion.div>
+            </AnimatePresence>
           </div>
 
-          {/* 13-thumbnail row */}
-          <div className="flex items-center justify-center gap-2 overflow-x-auto py-2 no-scrollbar">
-            {systemComponents.map((c, idx) => (
-              <button
-                key={c.number}
-                type="button"
-                onClick={() => setIndex(idx)}
-                aria-label={c.name}
-                className={cn(
-                  'h-12 w-12 shrink-0 rounded-lg border bg-white p-1.5 transition-colors duration-150',
-                  idx === index
-                    ? 'border-primary ring-2 ring-primary'
-                    : 'border-border opacity-60 hover:opacity-100'
-                )}
-              >
-                <img
-                  src={getSrc(idx)}
-                  onError={(e) => {
-                    e.currentTarget.src = img(c.image);
-                    e.currentTarget.className = 'h-full w-full object-contain mix-blend-multiply';
-                  }}
-                  alt={c.name}
-                  className="h-full w-full object-contain"
-                />
-              </button>
-            ))}
+          {/* FreeMode Thumbnail Row */}
+          <div className="w-full max-w-3xl mx-auto">
+            <Swiper
+              modules={[FreeMode, Thumbs]}
+              onSwiper={setThumbsSwiper}
+              freeMode={{ enabled: true, sticky: true }}
+              slidesPerView="auto"
+              spaceBetween={8}
+              watchSlidesProgress
+            >
+              {systemComponents.map((c, idx) => (
+                <SwiperSlide key={c.number} className="!w-12">
+                  <button
+                    type="button"
+                    aria-label={c.name}
+                    className={cn(
+                      'h-12 w-12 rounded-lg border bg-white p-1.5 transition-transform duration-200',
+                      idx === index
+                        ? 'border-primary ring-2 ring-primary scale-[1.08]'
+                        : 'border-border opacity-60 hover:opacity-100'
+                    )}
+                  >
+                    <img
+                      src={getSrc(idx)}
+                      onError={(e) => {
+                        e.currentTarget.src = img(c.image);
+                        e.currentTarget.className = 'h-full w-full object-contain mix-blend-multiply';
+                      }}
+                      alt={c.name}
+                      className="h-full w-full object-contain"
+                    />
+                  </button>
+                </SwiperSlide>
+              ))}
+            </Swiper>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
