@@ -16,6 +16,7 @@ import { img } from '../../lib/asset';
 import { fadeUp, scaleIn } from '../../lib/motion';
 import type { MediaViewerPayload } from '../viewer/MediaViewer';
 import { cn } from '../../lib/utils';
+import { ScrollRevealSlider } from '../scroll/ScrollRevealSlider';
 
 export function MemberSlideshow({
   onOpenViewer,
@@ -31,23 +32,27 @@ export function MemberSlideshow({
   return (
     <div className="space-y-14">
       {/* Researchers Slider */}
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-[1200px] mx-auto w-full">
         <div className="flex items-center justify-between gap-4">
-          <h3 className="t-h3 text-text">Researchers</h3>
+          <h3 className="t-h3 text-text">Team &amp; Members</h3>
           <span className="t-num text-sm font-semibold text-text-muted">
             {String(activeIndex + 1).padStart(2, '0')} / {String(members.length).padStart(2, '0')}
           </span>
         </div>
 
-        <div className="relative overflow-x-clip py-6">
+        <ScrollRevealSlider>
+          <div className="relative overflow-x-clip py-6 w-full">
           <Swiper
             modules={[Mousewheel, Keyboard, A11y, Thumbs, Autoplay]}
             onSwiper={setMainSwiper}
             effect="slide"
-            speed={reduced ? 0 : 600}
+            speed={reduced ? 0 : 1000}
+            cssMode={false}
             grabCursor
             centeredSlides
+            centeredSlidesBounds={false}
             loop
+            initialSlide={0}
             slidesPerView={1.2}
             spaceBetween={32}
             breakpoints={{
@@ -58,7 +63,7 @@ export function MemberSlideshow({
               reduced
                 ? false
                 : {
-                    delay: 4000,
+                    delay: 5000,
                     disableOnInteraction: false,
                     pauseOnMouseEnter: true,
                   }
@@ -80,11 +85,11 @@ export function MemberSlideshow({
                         src: img(m.photo),
                         alt: m.name,
                         title: m.name,
-                        subtitle: 'Researcher · Group 4 – BET-NDT',
+                        subtitle: `Member ${idx + 1} · Group 4 – BET-NDT`,
                       })
                     }
                     className={cn(
-                      'relative aspect-[4/5] overflow-hidden rounded-[16px] border border-border bg-surface cursor-zoom-in transition-all duration-500',
+                      'relative aspect-[4/5] overflow-hidden rounded-[16px] border border-border bg-surface cursor-zoom-in transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
                       isActive
                         ? 'opacity-100 scale-100 brightness-100'
                         : 'opacity-55 scale-[0.9] brightness-[0.65]'
@@ -136,7 +141,8 @@ export function MemberSlideshow({
           slidesPerView="auto"
           spaceBetween={10}
           watchSlidesProgress
-          className="max-w-md mx-auto"
+          centerInsufficientSlides
+          className="w-fit max-w-full mx-auto"
         >
           {members.map((m, idx) => (
             <SwiperSlide key={m.name} className="!w-12">
@@ -153,12 +159,14 @@ export function MemberSlideshow({
                 <img
                   src={img(m.photo)}
                   alt={m.name}
+                  onLoad={() => mainSwiper?.update()}
                   className="h-full w-full object-cover object-top"
                 />
               </button>
             </SwiperSlide>
           ))}
         </Swiper>
+        </ScrollRevealSlider>
       </div>
 
       {/* Technical Adviser — centered below Researchers */}

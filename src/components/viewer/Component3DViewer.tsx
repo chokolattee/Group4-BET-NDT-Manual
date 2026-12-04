@@ -49,7 +49,7 @@ export function Component3DViewer({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-bg/95 backdrop-blur-md" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-bg" />
         <Dialog.Content className="fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-8 overflow-y-auto">
           <Dialog.Title className="sr-only">
             {comp.number}. {comp.name}

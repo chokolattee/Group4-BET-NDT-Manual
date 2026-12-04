@@ -25,15 +25,17 @@ export function SectionHeader({
         />
         <span className="t-label uppercase text-primary">{eyebrow}</span>
       </div>
-      <motion.h2
-        variants={reduced ? undefined : fadeUp}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true }}
-        className="t-h2 text-text"
-      >
-        {title}
-      </motion.h2>
+      <div className="overflow-hidden">
+        <motion.h2
+          initial={reduced ? false : { y: '105%', opacity: 0 }}
+          whileInView={{ y: 0, opacity: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="t-h2 text-text"
+        >
+          {title}
+        </motion.h2>
+      </div>
       {intro && (
         <motion.p
           variants={reduced ? undefined : fadeUp}

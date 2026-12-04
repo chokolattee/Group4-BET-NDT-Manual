@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { systemComponents, type ComponentItem } from '../../data/components';
 import { img } from '../../lib/asset';
 import { cn } from '../../lib/utils';
+import { ScrollRevealSlider } from '../scroll/ScrollRevealSlider';
 
 export function ComponentsCarousel({
   onOpen3D,
@@ -31,7 +32,8 @@ export function ComponentsCarousel({
   }, [swiper]);
 
   return (
-    <div className="space-y-4">
+    <ScrollRevealSlider>
+      <div className="space-y-4">
       {/* Header row: counter left, custom 44px circular arrows right */}
       <div className="flex items-center justify-between gap-4">
         <span className="t-num text-sm font-semibold text-text-muted">
@@ -74,7 +76,8 @@ export function ComponentsCarousel({
           s.scrollbar?.updateSize();
         }}
         effect="slide"
-        speed={reduced ? 0 : 600}
+        speed={reduced ? 0 : 900}
+        cssMode={false}
         allowTouchMove
         simulateTouch
         grabCursor
@@ -155,5 +158,6 @@ export function ComponentsCarousel({
       </Swiper>
       <div ref={scrollbarRef} className="swiper-scrollbar comp-scrollbar" />
     </div>
+    </ScrollRevealSlider>
   );
 }

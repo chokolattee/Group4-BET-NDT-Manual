@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
 import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { useScroll, useSpring, useTransform } from 'motion/react';
 import {
   AlertTriangle,
   BatteryCharging,
@@ -35,6 +37,8 @@ import { ComponentsCarousel } from './components/components/ComponentsCarousel';
 import { ProcedureSection } from './components/procedure/ProcedureSection';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { useMediaQuery } from './hooks/useMediaQuery';
+import { ease, fadeUp, scaleIn, stagger } from './lib/motion';
 import { img } from './lib/asset';
 import { siteInfo } from './data/site';
 import { trainingData } from './data/training';
@@ -78,7 +82,52 @@ const maintIconMap: Record<string, typeof Cpu> = {
 
 function ManualPage() {
   const reduced = useReducedMotion();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const activeSection = useScrollSpy(sectionIds, 140);
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroSmooth = useSpring(heroScroll, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const heroTitleY = useTransform(heroSmooth, [0, 1], [0, -30]);
+  const heroTitleOpacity = useTransform(heroSmooth, [0, 1], [1, 0.4]);
+  const heroVestFrontY = useTransform(heroSmooth, [0, 1], [0, -40]);
+  const heroVestBackY = useTransform(heroSmooth, [0, 1], [0, -24]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => 1 - Math.pow(1 - t, 4),
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    const onAnchorClick = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!target) return;
+      const hash = target.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const el = document.querySelector(hash);
+      if (el) {
+        e.preventDefault();
+        lenis.scrollTo(el as HTMLElement, { offset: -72 });
+      }
+    };
+    document.addEventListener('click', onAnchorClick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.removeEventListener('click', onAnchorClick);
+      lenis.destroy();
+    };
+  }, [reduced]);
 
   // MediaViewer state
   const [viewerPayload, setViewerPayload] = useState<MediaViewerPayload | null>(null);
@@ -126,67 +175,147 @@ function ManualPage() {
       <main className="flex-1">
         {/* 6.1 HERO */}
         <section
+          ref={heroRef}
           id="hero"
-          className="min-h-[calc(100svh-72px)] py-12 flex items-center"
+          className="relative min-h-[calc(100svh-72px)] py-12 flex items-center overflow-x-clip"
         >
           <div className="mx-auto w-full max-w-[1280px] px-[clamp(24px,5vw,88px)] grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 items-center">
             {/* Left Column */}
-            <div className="text-left">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-primary mb-4">
+            <motion.div
+              variants={reduced ? undefined : stagger(0.08)}
+              initial="hidden"
+              animate="show"
+              className="text-left"
+            >
+              <motion.p
+                initial={reduced ? false : { opacity: 0, letterSpacing: '0.2em' }}
+                animate={{ opacity: 1, letterSpacing: '0.04em' }}
+                transition={{ duration: 0.5, ease }}
+                className="text-[13px] font-semibold uppercase text-primary mb-4"
+              >
                 USER MANUAL &amp; PROCEDURAL GUIDE
-              </p>
+              </motion.p>
 
-              <h1 className="text-[clamp(2.25rem,6vw,3rem)] lg:text-[clamp(2.5rem,3.2vw+0.6rem,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.025em] max-w-[640px] text-text">
-                Vest-Clipped Wearable Radiation Safety Alert System
-                <span className="block text-primary">for Radiographic Testing</span>
-              </h1>
+              <motion.h1
+                style={reduced ? undefined : { y: heroTitleY, opacity: heroTitleOpacity }}
+                className="text-[clamp(2.25rem,6vw,3rem)] lg:text-[clamp(2.5rem,3.2vw+0.6rem,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.025em] max-w-[640px] text-text"
+              >
+                <span className="block overflow-hidden">
+                  <motion.span
+                    className="block"
+                    initial={reduced ? false : { y: '110%' }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 1.0, delay: 0, ease }}
+                  >
+                    Vest-Clipped Wearable
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden">
+                  <motion.span
+                    className="block"
+                    initial={reduced ? false : { y: '110%' }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 1.0, delay: 0.15, ease }}
+                  >
+                    Radiation Safety Alert System
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden text-primary">
+                  <motion.span
+                    className="block"
+                    initial={reduced ? false : { y: '110%' }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 1.0, delay: 0.3, ease }}
+                  >
+                    for Radiographic{' '}
+                    <span className="relative inline-block">
+                      Testing
+                      <motion.span
+                        initial={reduced ? { scaleX: 1 } : { scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.5, delay: 1.0, ease }}
+                        className="absolute left-0 right-0 -bottom-1 h-[3px] origin-left bg-primary rounded-full"
+                      />
+                    </span>
+                  </motion.span>
+                </span>
+              </motion.h1>
 
-              <p className="text-[13px] font-medium uppercase tracking-[0.04em] text-text-muted border-l-[3px] border-primary pl-3 mt-6 mb-4">
-                BACHELOR OF ENGINEERING TECHNOLOGY MAJOR IN NONDESTRUCTIVE TESTING
-                <br />
-                COLLEGE OF ENGINEERING TECHNOLOGY · TUP-TAGUIG
-              </p>
+              <motion.div
+                variants={reduced ? undefined : fadeUp}
+                className="relative pl-3 mt-6 mb-4"
+              >
+                <motion.span
+                  initial={reduced ? { scaleY: 1 } : { scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ duration: 0.4, delay: 0.2, ease }}
+                  className="absolute left-0 top-0 bottom-0 w-[3px] origin-top bg-primary"
+                />
+                <p className="text-[13px] font-medium uppercase tracking-[0.04em] text-text-muted">
+                  BACHELOR OF ENGINEERING TECHNOLOGY MAJOR IN NONDESTRUCTIVE TESTING
+                  <br />
+                  COLLEGE OF ENGINEERING TECHNOLOGY · TUP-TAGUIG
+                </p>
+              </motion.div>
 
-              <p className="text-[17px] font-normal leading-[1.6] text-text-muted max-w-[520px]">
+              <motion.p
+                variants={reduced ? undefined : fadeUp}
+                className="text-[17px] font-normal leading-[1.6] text-text-muted max-w-[520px]"
+              >
                 A portable monitoring and warning device designed to detect gamma radiation during
                 Radiographic Testing (RT) activities, integrated into a high-visibility reflectorized
                 vest.
-              </p>
+              </motion.p>
 
               {/* 2x2 Quick-Jump Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-[245px_245px] gap-3 mt-7">
-                <a
+              <motion.div
+                variants={reduced ? undefined : fadeUp}
+                className="grid grid-cols-1 sm:grid-cols-[245px_245px] gap-3 mt-7"
+              >
+                <motion.a
                   href="#components"
-                  className="h-[44px] px-4 rounded-[10px] bg-primary text-primary-fg text-[15px] font-semibold flex items-center justify-start hover:opacity-95 transition-opacity"
+                  whileHover={reduced ? undefined : { y: -1 }}
+                  whileTap={reduced ? undefined : { scale: 0.97 }}
+                  className="group h-[44px] px-4 rounded-[10px] bg-primary text-primary-fg text-[15px] font-semibold flex items-center justify-between hover:opacity-95 transition-opacity"
                 >
-                  System Components →
-                </a>
-                <a
+                  <span>System Components</span>
+                  <span className="inline-block transition-transform duration-150 group-hover:translate-x-[3px]">→</span>
+                </motion.a>
+                <motion.a
                   href="#alerts"
+                  whileHover={reduced ? undefined : { y: -1 }}
+                  whileTap={reduced ? undefined : { scale: 0.97 }}
                   className="h-[44px] px-4 rounded-[10px] bg-white text-[#111614] border border-[#E4E2DA] text-[15px] font-semibold flex items-center justify-start hover:border-primary transition-colors"
                 >
                   Alert Levels
-                </a>
-                <a
+                </motion.a>
+                <motion.a
                   href="#safety"
+                  whileHover={reduced ? undefined : { y: -1 }}
+                  whileTap={reduced ? undefined : { scale: 0.97 }}
                   className="h-[44px] px-4 rounded-[10px] bg-white text-[#111614] border border-[#E4E2DA] text-[15px] font-semibold flex items-center justify-start hover:border-primary transition-colors"
                 >
                   Safety (Do&apos;s &amp; Don&apos;ts)
-                </a>
-                <a
+                </motion.a>
+                <motion.a
                   href="#procedure"
+                  whileHover={reduced ? undefined : { y: -1 }}
+                  whileTap={reduced ? undefined : { scale: 0.97 }}
                   className="h-[44px] px-4 rounded-[10px] bg-white text-[#111614] border border-[#E4E2DA] text-[15px] font-semibold flex items-center justify-start hover:border-primary transition-colors"
                 >
                   Procedural Manual (9 Steps)
-                </a>
-              </div>
-            </div>
+                </motion.a>
+              </motion.div>
+            </motion.div>
 
             {/* Right Column: Vest Showcase */}
             <div className="grid grid-cols-2 gap-5 max-w-[560px] lg:max-w-[620px] mx-auto lg:mx-0 lg:justify-self-end w-full items-start cursor-default">
               <motion.div
-                animate={reduced ? undefined : { y: [-6, 6, -6] }}
-                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                style={reduced || !isDesktop ? undefined : { y: heroVestFrontY }}
+                variants={reduced ? undefined : scaleIn}
+                initial="hidden"
+                animate="show"
+                transition={{ duration: 0.35, delay: 0.3, ease }}
                 className="rounded-[20px] border border-[#E4E2DA] bg-white p-[14px] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)]"
               >
                 <div className="h-[240px] sm:h-[clamp(340px,50vh,450px)] w-full bg-white flex items-center justify-center">
@@ -199,8 +328,11 @@ function ManualPage() {
               </motion.div>
 
               <motion.div
-                animate={reduced ? undefined : { y: [-6, 6, -6] }}
-                transition={{ duration: 6, repeat: Infinity, delay: 1.5, ease: 'easeInOut' }}
+                style={reduced || !isDesktop ? undefined : { y: heroVestBackY }}
+                variants={reduced ? undefined : scaleIn}
+                initial="hidden"
+                animate="show"
+                transition={{ duration: 0.35, delay: 0.45, ease }}
                 className="sm:mt-[58px] rounded-[20px] border border-[#E4E2DA] bg-white p-[14px] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)]"
               >
                 <div className="h-[240px] sm:h-[clamp(340px,50vh,450px)] w-full bg-white flex items-center justify-center">

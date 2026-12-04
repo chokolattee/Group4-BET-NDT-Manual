@@ -1,27 +1,19 @@
-import { useEffect, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 
 export function ReadingProgress() {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setProgress(0);
-        return;
-      }
-      setProgress(Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)));
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   return (
-    <div className="no-print h-0.5 w-full bg-border/50">
-      <div
-        className="h-full bg-primary transition-[width] duration-150"
-        style={{ width: `${progress}%` }}
+    <div className="no-print fixed top-0 left-0 right-0 z-50 h-[2px] w-full bg-border/40 pointer-events-none">
+      <motion.div
+        className="h-full w-full origin-left bg-gradient-to-r from-primary-strong via-primary to-hivis"
+        style={{ scaleX: reduced ? scrollYProgress : scaleX }}
       />
     </div>
   );

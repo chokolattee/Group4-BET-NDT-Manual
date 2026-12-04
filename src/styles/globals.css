@@ -117,6 +117,10 @@
   border-radius: 4px;
 }
 
+.swiper-wrapper {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 /* Swiper custom scrollbar (8px, accent thumb, radius 4px) */
 .swiper-scrollbar-horizontal {
   height: 8px !important;

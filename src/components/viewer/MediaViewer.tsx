@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
+import { motion, useReducedMotion } from 'motion/react';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Figure } from '../../types/content';
@@ -34,6 +35,7 @@ export function MediaViewer({
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const reduced = useReducedMotion();
   const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
   const [showLabels, setShowLabels] = useState(false);
   const [alertIdx, setAlertIdx] = useState(0);
@@ -112,8 +114,23 @@ export function MediaViewer({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md" />
-        <Dialog.Content className="fixed inset-0 z-50 flex flex-col lg:grid lg:grid-cols-[1fr_clamp(440px,34vw,560px)] overflow-hidden">
+        <Dialog.Overlay asChild>
+          <motion.div
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 0.92 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-50 bg-black backdrop-blur-md"
+          />
+        </Dialog.Overlay>
+        <Dialog.Content asChild>
+          <motion.div
+            initial={reduced ? false : { opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-50 flex flex-col lg:grid lg:grid-cols-[1fr_clamp(440px,34vw,560px)] overflow-hidden"
+          >
           <Dialog.Title className="sr-only">{titleText}</Dialog.Title>
 
           {/* Left / Top: Image Stage */}
@@ -506,6 +523,7 @@ export function MediaViewer({
               ) : null}
             </div>
           </div>
+          </motion.div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
