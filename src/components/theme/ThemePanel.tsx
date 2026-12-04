@@ -5,9 +5,9 @@ import type { AccentTheme, ModePreference } from '../../types/content';
 import { cn } from '../../lib/utils';
 
 const accents: { id: AccentTheme; label: string; colorClass: string }[] = [
-  { id: 'green', label: 'Green', colorClass: 'bg-[#15803D]' },
-  { id: 'yellow', label: 'Yellow', colorClass: 'bg-[#CA8A04]' },
-  { id: 'red', label: 'Red', colorClass: 'bg-[#B91C1C]' },
+  { id: 'green', label: 'Emerald', colorClass: 'bg-[#10b981]' },
+  { id: 'yellow', label: 'Forest', colorClass: 'bg-[#14532d]' },
+  { id: 'red', label: 'Sage', colorClass: 'bg-[#4d7c5b]' },
 ];
 
 const modes: { id: ModePreference; label: string; icon: typeof Sun }[] = [

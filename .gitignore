@@ -55,3 +55,6 @@ temp/
 .Trashes
 ehthumbs.db
 Desktop.ini
+
+.vscode/extensions.json
+.vscode/settings.json
