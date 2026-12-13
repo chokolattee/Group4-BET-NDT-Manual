@@ -40,12 +40,12 @@ export const procedureSteps: ProcedureStepV3[] = [
     step: 6,
     instruction:
       'Wear the vest and fasten the side buckles securely.',
-    photos: ['steps/step-06a.png', 'steps/step-06b.png'],
+    photos: ['steps/step-06.png'],
   },
   {
     step: 7,
     instruction: 'The GM detector continuously detects gamma radiation. The OLED displays  CPM, µSv/h, and radiation status for viewing from the front. Observe the LED, buzzer, and vibration alerts during operation.',
-    photos: ['steps/step-07.png'],
+    photos: ['steps/step-07a.png', 'steps/step-07b.png'],
   },
   {
     step: 8,
